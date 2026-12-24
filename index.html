@@ -1319,6 +1319,73 @@ dialog,.messages{overscroll-behavior:contain}
 .shortcut .icon svg,.referLink .icon svg,.text-link .icon svg,.tile .icon svg,.back .icon svg,.choice .icon svg,.desktop-nav a[aria-current] svg{stroke:url(#sunsetStroke)}
 .pill,.offer h3,.planRow strong,.example,.text-link,.planRow small{color:#bc351e}
 .promo h2,.promo p,.referBanner h2,.referPic strong,.button.primary{ text-shadow:0 1px 3px #89231545 }
+</style><style>/* Keep space for shadows inside the home screen's scrolling viewport. */
+.home-header + main.shell {
+  width:100%; padding-inline:max(44px, (100% - 1200px)/2);
+}
+@media(max-width:1130px){.home-header + main.shell{padding-inline:24px}}
+@media(max-width:840px){.home-header + main.shell{padding-inline:max(17px, (100% - 620px)/2)}}
+@media(max-width:389px){.home-header + main.shell{padding-inline:13px}}
+:root{
+  --card-shadow:0 1px 3px rgb(57 27 24 / 6%),0 5px 11px -5px rgb(57 27 24 / 11%),0 14px 25px -13px rgb(57 27 24 / 15%);
+  --card-edge:1px solid rgb(70 32 22 / 6%);
+  --card-round:18px;
+}
+.shortcut,.planRow,.referrals,.swipe article,.insurers img{
+  background-color:white;border:var(--card-edge);border-radius:var(--card-round);
+  box-shadow:var(--card-shadow);
+}
+.planRows,.insurers>div{
+  display:grid;gap:18px;padding:0;overflow:visible;
+  background:none;border-radius:0;box-shadow:none;
+}
+.planRow{padding:17px;min-width:0}
+.planRow:last-child{border-bottom:var(--card-edge)}
+.planRow img{
+  width:clamp(96px,10vw,126px);flex:none;border-radius:13px;
+  box-shadow:0 1px 3px #2914100f,0 5px 12px -5px #29141035;
+}
+.planRow small{background:#fff1e9;border-radius:6px}
+.shortcut,.planRow{transition:box-shadow .22s ease,transform .22s ease,border-color .22s ease}
+.shortcut .icon{width:46px;height:46px;display:grid;place-items:center;background:#fff3ec;border-radius:15px;font-size:26px}
+.shortcut{height:116px;gap:9px;font-weight:600}
+.referrals{border-radius:22px}
+.swipe{padding:9px 14px 24px;margin:-9px -14px -24px;scroll-padding-inline:14px;gap:18px}
+.referBody>small{margin-top:20px}
+.swipe article{box-shadow:0 2px 4px #361a1109,0 9px 18px -7px #361a1126}
+.reviews article{display:flex;flex-direction:column;padding:21px}
+.reviews article small{margin-top:auto;padding-top:10px}
+.insurers img{height:86px;padding:19px;min-width:0}
+.insurers{padding-bottom:5px}
+@media(hover:hover){
+  .shortcut:hover,.planRow:hover{transform:translateY(-3px);border-color:#ff784340;box-shadow:0 3px 6px #502b1910,0 14px 28px -10px #502b1936}
+}
+.shortcut:active,.planRow:active{transform:translateY(1px);box-shadow:0 2px 6px #301b1112}
+@media(max-width:990px){
+  .shortcut{height:96px;font-size:14px}
+  .planRow{padding:14px;gap:13px}
+  .insurers>div{gap:12px}
+  .insurers img{height:70px;padding:14px}
+}
+@media(max-width:840px){
+  .planRows{grid-template-columns:minmax(0,1fr);gap:14px}
+  .insurers>div{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:760px){
+  :root{--card-round:16px}
+  .shortcut{height:88px;gap:7px;font-size:12px}
+  .shortcut .icon{width:38px;height:38px;border-radius:12px;font-size:22px}
+  .planRow img{width:31%;max-width:125px;border-radius:12px}
+  .swipe{gap:13px;margin-inline:-12px;padding-inline:12px;scroll-padding-inline:12px}
+  .reviews article{padding:17px}
+  .insurers img{height:65px;padding:12px}
+}
+@media(max-width:370px){
+  .shortcut{font-size:11px}
+  .options{gap:7px}
+  .planRow{gap:11px;padding:12px}
+}
+@media(prefers-reduced-motion:reduce){.shortcut,.planRow{transition:none;transform:none!important}}
 </style></head>
 <body><svg aria-hidden="true" width="0" height="0" style="position:absolute"><defs><linearGradient id="sunsetStroke" x1="0" y1="0" x2="1" y2=".55"><stop stop-color="#ff7900"/><stop offset="1" stop-color="#ff4767"/></linearGradient></defs></svg>
   <div id="app"></div>
