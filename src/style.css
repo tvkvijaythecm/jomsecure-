@@ -54,13 +54,37 @@ h3 { font-size: 17px; font-weight: 800; }
 .secondary { color: var(--purple-dark); background: #f5efff; border-color: #eee3ff; }
 .plain { border-color: var(--line); color: #4b3d64; }
 .wide { width: 100%; }
+.surface-card {
+  --card-padding: 18px;
+  --card-gap: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--card-gap);
+  min-width: 0;
+  padding: var(--card-padding);
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.surface-card[data-size="sm"] { --card-padding: 14px; --card-gap: 8px; }
+.surface-card :is([data-slot="card-description"], [data-slot="card-subtitle"]) { color: var(--muted); font-size: 14px; }
+.surface-card [data-slot="card-image"] { display: block; max-width: 100%; height: auto; }
+.surface-card [data-slot="card-header"]:has(> [data-slot="card-action"]) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 5px 8px;
+}
+.surface-card [data-slot="card-action"] { grid-area: 1 / 2; }
+:is(.product-card, .policy-card) :is([data-slot="card-title"], [data-slot="card-description"]) { grid-column: 1 / -1; }
+:is(.product-card, .policy-card) [data-slot="card-header"] > .tile { grid-area: 1 / 1; margin-bottom: 5px; }
 .overview { display: grid; grid-template-columns: minmax(0, 2.45fr) minmax(285px, 1fr); gap: 20px; }
-.hero { min-height: 322px; border-radius: 22px; position: relative; overflow: hidden; color: white; display: flex; align-items: center; background: #5c20cd; isolation: isolate; }
-.hero img { position: absolute; inset: 0 0 0 auto; height: 100%; width: 65%; object-fit: cover; object-position: center; }
+.hero { padding: 0; min-height: 322px; border: 0; border-radius: 22px; position: relative; overflow: hidden; color: white; flex-direction: row; align-items: center; background: #5c20cd; isolation: isolate; }
+.hero [data-slot="card-image"] { position: absolute; inset: 0 0 0 auto; height: 100%; width: 65%; object-fit: cover; object-position: center; }
 .hero::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg,#5c20cd 0%,#5c20cd 33%,#5c20cdd9 43%,#5c20cd19 65%,transparent 100%); }
 .hero-copy { position: relative; z-index: 1; padding: 32px 0 53px 34px; max-width: 56%; }
 .hero h2 { font-size: clamp(34px,4vw,57px); line-height: 1.01; letter-spacing: -.065em; max-width: 380px; margin: 14px 0; }
-.hero p { color: #f1e7ff; max-width: 285px; font-size: 15px; margin-bottom: 19px; }
+.hero [data-slot="card-description"] { color: #f1e7ff; max-width: 285px; font-size: 15px; margin-bottom: 19px; }
 .offer-tag { display: inline-flex; align-items: center; gap: 6px; background: #ffffff22; border: 1px solid #ffffff42; border-radius: 20px; padding: 6px 10px; font-size: 10px; font-weight: 800; letter-spacing: .115em; }
 .hero-button { color: #5323b3; }
 .dots { position: absolute; bottom: 15px; left: 34px; z-index: 1; display: flex; align-items: center; gap: 5px; }
@@ -68,17 +92,16 @@ h3 { font-size: 17px; font-weight: 800; }
 .dots button::before { content: ''; display: block; border-radius: 15px; width: 7px; height: 7px; background: #ffffff77; }
 .dots button.current { width: 24px; }
 .dots button.current::before { width: 21px; background: #fff; }
-.policy-panel, .policy-card, .product-card, .voucher-card, .card, .list-card, .empty { background: white; border: 1px solid var(--line); border-radius: var(--radius); }
+.policy-panel, .card, .list-card, .empty { background: white; border: 1px solid var(--line); border-radius: var(--radius); }
 .policy-panel { padding: 19px; display: flex; flex-direction: column; }
 .panel-title { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 13px; }
 .panel-title h2 { font-size: 19px; }
 .text-link, .back { color: var(--purple-dark); display: inline-flex; align-items: center; gap: 7px; font-size: 14px; font-weight: 800; background: transparent; border: 0; padding: 0; }
 .text-link:hover, .back:hover { text-decoration: underline; }
 .panel-title .text-link { font-size: 13px; white-space: nowrap; }
-.policy-card { padding: 19px; display: flex; flex-direction: column; gap: 7px; }
-.policy-card.compact { background: #fcfaff; border-color: #eee6fb; padding: 14px; border-radius: 15px; flex: 1; }
-.policy-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; }
-.policy-card p, .product-card p, .voucher-card p, .summary-product p, .list-row p { color: var(--muted); font-size: 14px; }
+.policy-card[data-size="sm"] { background: #fcfaff; border-color: #eee6fb; border-radius: 15px; flex: 1; }
+.policy-card [data-slot="card-content"] { margin-top: auto; }
+.summary-product p, .list-row p { color: var(--muted); font-size: 14px; }
 .tile { display: inline-grid; flex: none; place-items: center; width: 43px; height: 43px; border-radius: 13px; font-size: 18px; }
 .lilac { background: #efe5ff; color: #6a34d2; }
 .pink { background: #fce5f1; color: #c62b78; }
@@ -88,8 +111,8 @@ h3 { font-size: 17px; font-weight: 800; }
 .neutral { background: #eeeaf5; color: #594573; }
 .status { display: inline-flex; align-items: center; gap: 5px; border-radius: 90px; padding: 5px 9px; background: #e4f7ed; color: #14704e; font-size: 11px; font-weight: 800; white-space: nowrap; }
 .status span { width: 6px; height: 6px; background: #2aa677; border-radius: 50%; }
-.policy-meta { display: grid; grid-template-columns: 1fr auto; gap: 8px; font-size: 12px; padding: 10px 0; margin-top: auto; border-top: 1px solid var(--line); color: var(--muted); }
-.policy-meta b { color: var(--ink); text-align: right; }
+.policy-meta { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; margin: 0; font-size: 12px; padding-top: 10px; border-top: 1px solid var(--line); color: var(--muted); }
+.policy-meta dd { margin: 0; color: var(--ink); text-align: right; font-weight: 700; }
 .block { margin-top: 31px; }
 .section-title { display: flex; align-items: end; justify-content: space-between; gap: 12px; margin-bottom: 15px; }
 .section-title p { color: var(--muted); margin-top: 4px; font-size: 14px; }
@@ -99,16 +122,21 @@ h3 { font-size: 17px; font-weight: 800; }
 .category:hover { background: #f8f3ff; }
 .category .tile { width: 48px; height: 48px; font-size: 20px; border-radius: 15px; }
 .product-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 14px; }
-.product-card { padding: 18px; position: relative; display: flex; flex-direction: column; gap: 8px; min-width: 0; transition: border-color .16s, transform .16s; }
-.product-card:hover { border-color: #c6adfb; transform: translateY(-2px); }
-.product-card h3 { margin-top: 3px; }
-.product-arrow { position: absolute; top: 19px; right: 19px; color: var(--purple); }
-.price { padding-top: 7px; margin-top: auto; font-size: 13px; color: var(--muted); }
+.product-card { transition: border-color .16s, transform .16s; }
+.product-card:is(:hover, :focus-visible) { border-color: #c6adfb; }
+.product-card:hover { transform: translateY(-2px); }
+.product-card [data-slot="card-action"] { color: var(--purple); }
+.product-card [data-slot="card-footer"] { margin-top: auto; border-top: 1px solid var(--line); padding-top: 8px; }
+.price { font-size: 13px; color: var(--muted); }
 .price strong { color: var(--purple-dark); font-size: 16px; }
 .voucher-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 14px; }
-.voucher-card { display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: center; padding: 16px; }
+.voucher-card { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; }
 .voucher-card h3 { margin-bottom: 3px; }
 .voucher-card .used { color: var(--muted); font-size: 13px; font-weight: 700; }
+.notification-list { display: grid; gap: 8px; }
+.notification-card { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; }
+.notification-card h2 { font-size: 16px; margin-bottom: 3px; }
+.notification-card [data-slot="card-timestamp"] { color: var(--muted); font-size: 12px; }
 .site-footer { display: flex; justify-content: space-between; gap: 16px; color: var(--muted); font-size: 13px; border-top: 1px solid var(--line); padding: 18px 0 22px; }
 .site-footer a:hover { color: var(--purple); }
 .page-head { margin-bottom: 24px; }
@@ -156,7 +184,7 @@ a.list-row:hover { background: #fcf9ff; }
 .list-row small { color: var(--muted); font-size: 12px; }
 .account-card { text-align: center; }
 .account-card h2 { margin: 10px 0 5px; }
-.account-card p { color: var(--muted); margin-bottom: 15px; overflow-wrap: anywhere; }
+.account-card p { overflow-wrap: anywhere; }
 .toggle-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 13px 0; }
 .toggle-row + .toggle-row { border-top: 1px solid var(--line); }
 .toggle-row small { display: block; color: var(--muted); margin-top: 4px; }
@@ -210,8 +238,8 @@ dialog::backdrop { background: #1a103b78; }
   .hero { min-height: 265px; border-radius: 18px; }
   .hero-copy { padding: 20px 0 43px 16px; max-width: 68%; }
   .hero h2 { font-size: clamp(32px,8.8vw,46px); margin: 10px 0; }
-  .hero p { font-size: 13px; margin-bottom: 12px; }
-  .hero img { width: 72%; object-position: 58% center; }
+  .hero [data-slot="card-description"] { font-size: 13px; margin-bottom: 12px; }
+  .hero [data-slot="card-image"] { width: 72%; object-position: 58% center; }
   .hero::after { background: linear-gradient(90deg,#5c20cd 0%,#5c20cd 27%,#5c20cdef 40%,#5c20cd37 73%,transparent 100%); }
   .dots { left: 16px; bottom: 9px; }
   .policy-panel { padding: 13px; }
@@ -221,14 +249,15 @@ dialog::backdrop { background: #1a103b78; }
   .section-title h2 { font-size: 20px; }
   .section-title .text-link { max-width: 115px; text-align: right; font-size: 12px; justify-content: end; }
   .section-title p { font-size: 13px; }
-  .product-card { padding: 12px; }
+  .product-card { --card-padding: 12px; --card-gap: 9px; }
   .product-card h3 { font-size: 15px; }
-  .product-card p { font-size: 13px; }
+  .product-card [data-slot="card-description"] { font-size: 13px; }
   .category { font-size: 11px; }
-  .voucher-card { padding: 11px; gap: 8px; }
+  .voucher-card[data-size="sm"] { --card-padding: 11px; }
   .voucher-card h3 { font-size: 15px; }
-  .voucher-card p { font-size: 12px; }
+  .voucher-card [data-slot="card-description"] { font-size: 12px; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; }
+  .product-card:hover { transform: none; }
 }

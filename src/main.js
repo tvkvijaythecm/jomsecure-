@@ -3,12 +3,16 @@ import '@fontsource-variable/dm-sans';
 import { icon } from './icons.js';
 import './style.css';
 import { products, vouchers, offers, notifications, initialState } from './data.js';
+import {
+  card, cardHeader, cardTitle, cardDescription, cardContent, cardFooter, cardImage,
+  cardSubtitle, cardThumbnail, cardValue, cardTimestamp,
+} from './card.js';
+import { escapeHtml as safe } from './html.js';
 
 const key = 'secure-plus-v1';
 const app = document.querySelector('#app');
 const dialog = document.querySelector('#dialog');
 const notice = document.querySelector('#toast');
-const safe = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
 const money = value => 'RM ' + Number(value).toLocaleString('en-MY', {minimumFractionDigits:2,maximumFractionDigits:2});
 const readStore = (name, fallback) => {
   try { return JSON.parse(localStorage.getItem(name)) ?? fallback; }
@@ -58,32 +62,47 @@ function header(route) {
 function policyCard(policy, compact=false) {
   if (!policy) return empty('shield','No active policies','Explore plans to find cover that fits.',link('products','Explore insurance','button primary'));
   const product = getProduct(policy.product);
-  return `<article class="policy-card ${compact?'compact':''}">
-    <div class="policy-top">${tile(product.icon,product.tone)}<span class="status"><span></span>Active</span></div>
-    <h3>${product.name}</h3><p>${safe(policy.label)}</p>
-    <div class="policy-meta"><span>Policy number</span><b>${safe(policy.id)}</b><span>Renews on</span><b>${safe(policy.renewal)}</b></div>
-    ${link('policy/'+policy.id,'View policy '+icon('arrow-right'),'button secondary wide')}
-  </article>`;
+  return card(`
+    ${cardHeader(tile(product.icon,product.tone)+cardTitle(product.name)+cardDescription(safe(policy.label)), '<span class="status"><span></span>Active</span>')}
+    ${cardContent(`<dl class="policy-meta"><dt>Policy number</dt><dd>${safe(policy.id)}</dd><dt>Renews on</dt><dd>${safe(policy.renewal)}</dd></dl>`)}
+    ${cardFooter(link('policy/'+policy.id,'View policy '+icon('arrow-right'),'button secondary wide'))}
+  `, { className:'policy-card', size:compact?'sm':'default' });
 }
 
 function productCard(product) {
-  return link('product/'+product.id,`${tile(product.icon,product.tone)}<span class="product-arrow">${icon('arrow-up-right')}</span><h3>${product.name}</h3><p>${product.desc}</p><div class="price"><span>From </span><strong>${money(product.price)}</strong><span> / ${product.unit}</span></div>`,'product-card');
+  return card(`
+    ${cardHeader(tile(product.icon,product.tone)+cardTitle(product.name)+cardDescription(product.desc), icon('arrow-up-right'))}
+    ${cardFooter(`<div class="price">From ${cardValue(money(product.price))} / ${product.unit}</div>`)}
+  `, { tag:'a', href:'#/product/'+product.id, className:'product-card' });
 }
 
 function voucherCard(voucher) {
   const used = state.used.includes(voucher.id);
   const claimed = state.claimed.includes(voucher.id);
-  return `<article class="voucher-card">${tile(voucher.icon,voucher.tone)}<div><h3>${voucher.title}</h3><p>${voucher.detail}</p></div>${used?'<span class="used">Used</span>': claimed ? '<span class="status"><span></span>Claimed</span>' : button('voucher:'+voucher.id,'Claim','button secondary')}</article>`;
+  const action = used ? '<span class="used">Used</span>' : claimed ? '<span class="status"><span></span>Claimed</span>' : button('voucher:'+voucher.id,'Claim','button secondary');
+  return card(`
+    ${tile(voucher.icon,voucher.tone)}
+    ${cardHeader(cardTitle(voucher.title)+cardDescription(voucher.detail))}
+    ${cardFooter(action)}
+  `, { className:'voucher-card', size:'sm' });
+}
+
+function offerCard(offer) {
+  return card(`
+    ${cardImage({ src:'/protection.webp', alt:'Umbrella sheltering a house and a car', width:1000, height:667 })}
+    <div class="hero-copy">
+      ${cardHeader(`<span class="offer-tag">${icon('sparkles')} ${offer.tag}</span>${cardTitle(offer.title, 'h2')}`)}
+      ${cardContent(cardDescription(offer.detail))}
+      ${cardFooter(link(offer.route,offer.action+' '+icon('arrow-right'),'button hero-button'))}
+    </div>
+    <div class="dots" aria-label="Select an offer">${offers.map((item,i)=>`<button data-action="slide:${i}" class="${i===slide?'current':''}" aria-label="${item.tag}" aria-pressed="${i===slide}"></button>`).join('')}</div>
+  `, { tag:'section', label:'Insurance offers', className:'hero' });
 }
 
 function home() {
-  const offer = offers[slide];
   return `<div class="welcome"><div><h1>Welcome back, ${safe(state.profile.name.split(' ')[0]) || 'Aina'} <span class="wave">✦</span></h1><p>Explore insurance and manage your coverage in one place.</p></div>
   ${link('help',icon('headset')+' Help center','button plain help-link')}</div>
-  <div class="overview"><section class="hero" aria-label="Insurance offers">
-    <img src="/protection.webp" alt="Umbrella sheltering a house and a car">
-    <div class="hero-copy"><span class="offer-tag">${icon('sparkles')} ${offer.tag}</span><h2>${offer.title}</h2><p>${offer.detail}</p>${link(offer.route,offer.action+' '+icon('arrow-right'),'button hero-button')}</div>
-    <div class="dots" aria-label="Select an offer">${offers.map((item,i)=>`<button data-action="slide:${i}" class="${i===slide?'current':''}" aria-label="${item.tag}" aria-pressed="${i===slide}"></button>`).join('')}</div></section>
+  <div class="overview">${offerCard(offers[slide])}
     <section class="policy-panel"><div class="panel-title"><h2>My coverage</h2>${link('policies','View all '+icon('chevron-right'),'text-link')}</div>${policyCard(state.policies[0],true)}</section>
   </div>
   <section class="block">${section('Explore insurance','Get coverage for the people and things you care about.',link('products','View all products '+icon('arrow-right'),'text-link'))}
@@ -155,9 +174,14 @@ function voucherPage() {
 
 const settings = [['profile','user-round','My insurance profile','Contact details and address'],['vouchers','ticket','My vouchers','Claimed offers and voucher history'],['autopay','credit-card','Auto-pay management','Manage automatic renewals'],['privacy','lock-keyhole','Privacy management','Consent and notification preferences'],['help','headset','Help center','Answers and insurance support']];
 function settingsPage() {
+  const accountAction = state.signedIn ? button('signout','Sign out','button secondary wide') : link('signin','Sign in','button primary wide');
+  const account = card(`
+    ${cardHeader(`<span class="avatar large">${initials()}</span>${cardTitle(safe(state.profile.name), 'h2')}${cardSubtitle(safe(state.profile.email))}`)}
+    ${cardFooter(accountAction)}
+  `, { tag:'aside', className:'account-card' });
   return intro('Account','Manage your Secure+ profile and preferences.')+`<div class="detail-grid"><section class="list-card">
   ${settings.map(([route,symbol,title,note])=>link(route,tile(symbol)+`<div><b>${title}</b><p>${note}</p></div>`+icon('chevron-right'),'list-row')).join('')}</section>
-  <aside class="card account-card"><span class="avatar large">${initials()}</span><h2>${safe(state.profile.name)}</h2><p>${safe(state.profile.email)}</p>${state.signedIn?button('signout','Sign out','button secondary wide'):link('signin','Sign in','button primary wide')}</aside></div>`;
+  ${account}</div>`;
 }
 function profilePage() {
   return intro('My insurance profile','Update the mock details used to prefill forms.','settings')+`<form class="card narrow" data-form="profile"><div class="fields">${field('Full name','name',state.profile.name,'text','required maxlength="80"')}${field('Email address','email',state.profile.email,'email','required')}${field('Phone number','phone',state.profile.phone,'tel','required')}${field('Postal code','postcode',state.profile.postcode,'text','required pattern="[0-9]{5}" inputmode="numeric"')}</div>
@@ -172,7 +196,12 @@ function preferences(route) {
 }
 
 function notificationsPage() {
-  return intro('Notifications','Policy updates, offers and reminders.','home')+`<div class="list-card narrow">${notifications.map(([symbol,title,desc,date])=>`<div class="list-row">${tile(symbol)}<div><b>${title}</b><p>${desc}</p></div><small>${date}</small></div>`).join('')}</div>`;
+  const cards = notifications.map(([symbol,title,desc,date])=>card(`
+    ${cardThumbnail(tile(symbol))}
+    ${cardHeader(cardTitle(title, 'h2')+cardDescription(desc))}
+    ${cardFooter(cardTimestamp(date))}
+  `, { className:'notification-card', size:'sm' }));
+  return intro('Notifications','Policy updates, offers and reminders.','home')+`<div class="notification-list narrow">${cards.join('')}</div>`;
 }
 function helpPage() {
   const items = [['Where do I find my policy?','Open My policies and select View policy to see your cover and renewal details.'],['How do I apply a voucher?','Claim it on the Vouchers page, then select it at checkout for an eligible plan.'],['How do I submit a claim?','Open an active policy and select Start a claim. You can check its status under My policies → Claims.']];
